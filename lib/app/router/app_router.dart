@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/discovery/presentation/discovery_screen.dart';
@@ -27,7 +26,9 @@ GoRouter createAppRouter() {
         path: AppRoutes.reader,
         builder: (context, state) {
           final extra = state.extra;
-          final metadata = extra is Map<String, dynamic> ? extra : const {};
+          final metadata = extra is Map<String, dynamic>
+              ? extra
+              : const <String, dynamic>{};
           return ReaderScreen(
             comicId: state.pathParameters['comicId']!,
             chapterId: state.pathParameters['chapterId']!,
