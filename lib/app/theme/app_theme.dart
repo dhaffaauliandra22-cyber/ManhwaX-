@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
 ThemeData buildLightTheme() {
@@ -18,6 +19,8 @@ ThemeData buildDarkTheme({bool trueBlack = false}) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: trueBlack ? AppColors.trueBlack : AppColors.surface,
+    scaffoldBackgroundColor: trueBlack
+        ? AppColors.trueBlack
+        : AppColors.surface,
   );
 }

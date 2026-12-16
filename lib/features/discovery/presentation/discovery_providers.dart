@@ -71,10 +71,7 @@ class DiscoveryNotifier extends StateNotifier<DiscoveryState> {
         );
       },
       failure: (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
       },
     );
   }
@@ -99,7 +96,9 @@ class DiscoveryNotifier extends StateNotifier<DiscoveryState> {
     result.fold(
       success: (items) {
         final seen = state.items.map((item) => item.id).toSet();
-        final appended = items.where((item) => !seen.contains(item.id)).toList();
+        final appended = items
+            .where((item) => !seen.contains(item.id))
+            .toList();
         state = state.copyWith(
           items: [...state.items, ...appended],
           isLoading: false,
@@ -123,6 +122,6 @@ class DiscoveryNotifier extends StateNotifier<DiscoveryState> {
 
 final discoveryProvider =
     StateNotifierProvider<DiscoveryNotifier, DiscoveryState>((ref) {
-  final repository = ref.watch(discoveryRepositoryProvider);
-  return DiscoveryNotifier(repository);
-});
+      final repository = ref.watch(discoveryRepositoryProvider);
+      return DiscoveryNotifier(repository);
+    });

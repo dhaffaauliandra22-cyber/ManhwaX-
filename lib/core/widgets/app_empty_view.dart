@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppEmptyView extends StatelessWidget {
-  const AppEmptyView({
-    required this.message,
-    this.action,
-    super.key,
-  });
+  const AppEmptyView({required this.message, this.action, super.key});
 
   final String message;
   final Widget? action;
@@ -21,10 +17,7 @@ class AppEmptyView extends StatelessWidget {
             const Icon(Icons.menu_book_outlined, size: 48),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
-            if (action != null) ...[
-              const SizedBox(height: 16),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
       ),

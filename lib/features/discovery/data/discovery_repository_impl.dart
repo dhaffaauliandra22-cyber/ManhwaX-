@@ -57,14 +57,14 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
     }
     final data = body['data'];
     if (data is! List) {
-      return const Err<List<Comic>>(ParseFailure('Invalid comic list payload.'));
+      return const Err<List<Comic>>(
+        ParseFailure('Invalid comic list payload.'),
+      );
     }
     final comics = <Comic>[];
     for (final item in data) {
       if (item is Map<String, dynamic>) {
-        comics.add(
-          ComicDto.fromMangaDex(item).toDomain(),
-        );
+        comics.add(ComicDto.fromMangaDex(item).toDomain());
       }
 
       Map<String, Object> _queryParameters({

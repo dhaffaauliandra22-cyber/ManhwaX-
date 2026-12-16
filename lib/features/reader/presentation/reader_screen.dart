@@ -143,9 +143,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_error != null) {
       return Scaffold(
@@ -240,6 +238,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
             _progressTimer?.cancel();
             _progressTimer = Timer(const Duration(seconds: 2), _saveProgress);
           }
+
           return const SizedBox(height: 180);
         },
       ),
@@ -270,7 +269,8 @@ class _ReaderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final memCacheWidth = (width * MediaQuery.devicePixelRatioOf(context)).round();
+    final memCacheWidth = (width * MediaQuery.devicePixelRatioOf(context))
+        .round();
     return NetworkComicImage(
       url: url,
       width: width,

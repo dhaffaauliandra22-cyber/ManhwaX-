@@ -28,9 +28,7 @@ class NetworkComicImage extends StatelessWidget {
       height: height,
       fit: fit,
       memCacheWidth: memCacheWidth,
-      httpHeaders: const {
-        'User-Agent': 'MangaReader/1.0',
-      },
+      httpHeaders: const {'User-Agent': 'MangaReader/1.0'},
       placeholder: (context, _) => _placeholder(),
       errorWidget: (context, _, dynamic error) => _placeholder(),
     );

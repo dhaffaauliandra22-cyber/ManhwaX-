@@ -12,13 +12,14 @@ class SessionRepository {
     required Dio dio,
     required SecureSessionStorage storage,
     GoogleSignIn? googleSignIn,
-  })  : _dio = dio,
-        _storage = storage,
-        _googleSignIn = googleSignIn ??
-            GoogleSignIn(
-              serverClientId: EnvConfig.googleServerClientId,
-              scopes: const ['email'],
-            );
+  }) : _dio = dio,
+       _storage = storage,
+       _googleSignIn =
+           googleSignIn ??
+           GoogleSignIn(
+             serverClientId: EnvConfig.googleServerClientId,
+             scopes: const ['email'],
+           );
 
   final Dio _dio;
   final SecureSessionStorage _storage;
@@ -77,9 +78,7 @@ class SessionRepository {
 
   Future<List<ReadingHistoryEntry>> getHistory() async {
     final body = await _getList('/api/v1/users/me/history');
-    return body
-        .map(ReadingHistoryEntry.fromJson)
-        .toList(growable: false);
+    return body.map(ReadingHistoryEntry.fromJson).toList(growable: false);
   }
 
   Future<List<BookmarkEntry>> getBookmarks() async {
@@ -133,9 +132,7 @@ class SessionRepository {
     if (body?['success'] != true || data is! List) {
       throw const FormatException('The backend returned an invalid list.');
     }
-    return data
-        .whereType<Map<String, dynamic>>()
-        .toList(growable: false);
+    return data.whereType<Map<String, dynamic>>().toList(growable: false);
   }
 
   UserProfile _parseUser(Map<String, dynamic>? body) {

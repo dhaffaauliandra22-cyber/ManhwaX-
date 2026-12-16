@@ -22,8 +22,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _error = null;
     });
     try {
-      final profile =
-          await ref.read(sessionRepositoryProvider).signInWithGoogle();
+      final profile = await ref
+          .read(sessionRepositoryProvider)
+          .signInWithGoogle();
       if (!mounted) return;
       if (profile == null) {
         setState(() => _isSigningIn = false);
@@ -41,8 +42,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ? responseMessage['error']
           : null;
       setState(() {
-        _error = errorBody is Map<String, dynamic> &&
-                errorBody['message'] is String
+        _error =
+            errorBody is Map<String, dynamic> && errorBody['message'] is String
             ? errorBody['message'] as String
             : 'Could not connect to the account service.';
         _isSigningIn = false;
@@ -99,7 +100,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.login),
-                label: Text(_isSigningIn ? 'Signing in…' : 'Continue with Google'),
+                label: Text(
+                  _isSigningIn ? 'Signing in…' : 'Continue with Google',
+                ),
               ),
             ],
           ),

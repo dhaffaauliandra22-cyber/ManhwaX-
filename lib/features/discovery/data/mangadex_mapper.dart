@@ -19,8 +19,7 @@ abstract final class MangaDexMapper {
     if (relationships is List) {
       for (final value in relationships) {
         final relationship = _map(value);
-        if (relationship?['type'] == 'manga' &&
-            relationship?['id'] is String) {
+        if (relationship?['type'] == 'manga' && relationship?['id'] is String) {
           comicId = relationship!['id'] as String;
           break;
         }
@@ -30,16 +29,14 @@ abstract final class MangaDexMapper {
     final number = rawNumber is String
         ? double.tryParse(rawNumber)
         : rawNumber is num
-            ? rawNumber.toDouble()
-            : null;
+        ? rawNumber.toDouble()
+        : null;
 
     return Chapter(
       id: chapterId,
       comicId: comicId ?? '',
       number: number ?? 0,
-      title: attributes['title'] is String
-          ? attributes['title'] as String
-          : '',
+      title: attributes['title'] is String ? attributes['title'] as String : '',
       pageUrls: const [],
     );
   }
@@ -53,7 +50,9 @@ abstract final class MangaDexMapper {
         hash is! String ||
         hash.isEmpty ||
         rawPages is! List) {
-      throw const FormatException('MangaDex returned an invalid page manifest.');
+      throw const FormatException(
+        'MangaDex returned an invalid page manifest.',
+      );
     }
 
     final baseUri = Uri.tryParse(baseUrl);
@@ -64,7 +63,10 @@ abstract final class MangaDexMapper {
     }
 
     return List<String>.unmodifiable(
-      rawPages.whereType<String>().where((page) => page.isNotEmpty).map(
+      rawPages
+          .whereType<String>()
+          .where((page) => page.isNotEmpty)
+          .map(
             (page) => baseUri
                 .resolve(
                   'data/${Uri.encodeComponent(hash)}/${Uri.encodeComponent(page)}',

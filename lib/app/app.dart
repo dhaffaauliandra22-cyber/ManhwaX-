@@ -4,10 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'theme/app_theme.dart';
 
 class MangaReaderApp extends StatelessWidget {
-  const MangaReaderApp({
-    required this.router,
-    super.key,
-  });
+  const MangaReaderApp({required this.router, super.key});
 
   final GoRouter router;
 

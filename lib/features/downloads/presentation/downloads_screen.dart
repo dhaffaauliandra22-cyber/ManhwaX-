@@ -18,9 +18,7 @@ class DownloadsScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const AppEmptyView(
-        message: 'No downloaded chapters.',
-      ),
+      body: const AppEmptyView(message: 'No downloaded chapters.'),
     );
   }
 }

@@ -66,9 +66,7 @@ class DownloadJobs extends Table {
   Set<Column<Object>> get primaryKey => {id};
 
   @override
-  List<String> get customConstraints => [
-        'UNIQUE(chapter_id)',
-      ];
+  List<String> get customConstraints => ['UNIQUE(chapter_id)'];
 }
 
 class SearchHistory extends Table {
@@ -79,14 +77,16 @@ class SearchHistory extends Table {
   Set<Column<Object>> get primaryKey => {query};
 }
 
-@DriftDatabase(tables: [
-  Comics,
-  Chapters,
-  ReadingProgress,
-  Bookmarks,
-  DownloadJobs,
-  SearchHistory,
-])
+@DriftDatabase(
+  tables: [
+    Comics,
+    Chapters,
+    ReadingProgress,
+    Bookmarks,
+    DownloadJobs,
+    SearchHistory,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 

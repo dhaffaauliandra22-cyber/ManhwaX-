@@ -45,8 +45,7 @@ class DiscoveryScreen extends ConsumerWidget {
                 hintText: 'Search comics',
                 border: OutlineInputBorder(),
               ),
-              onChanged:
-                  ref.read(discoveryProvider.notifier).onQueryChanged,
+              onChanged: ref.read(discoveryProvider.notifier).onQueryChanged,
             ),
           ),
           Expanded(child: _buildContent(context, ref, state)),
@@ -70,9 +69,7 @@ class DiscoveryScreen extends ConsumerWidget {
       );
     }
     if (state.items.isEmpty) {
-      return const AppEmptyView(
-        message: 'No comics found.',
-      );
+      return const AppEmptyView(message: 'No comics found.');
     }
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
@@ -117,8 +114,8 @@ class _ComicCard extends StatelessWidget {
               child: NetworkComicImage(
                 url: comic.coverUrl,
                 width: double.infinity,
-                memCacheWidth:
-                    (MediaQuery.sizeOf(context).width * 0.5 * 2).round(),
+                memCacheWidth: (MediaQuery.sizeOf(context).width * 0.5 * 2)
+                    .round(),
               ),
             ),
           ),

@@ -34,11 +34,7 @@ void main() {
 
     test('handles missing or unexpected optional fields', () {
       final comic = ComicDto.fromMangaDex({
-        'attributes': {
-          'title': null,
-          'description': 4,
-          'status': null,
-        },
+        'attributes': {'title': null, 'description': 4, 'status': null},
         'relationships': 'invalid',
       });
 
@@ -80,7 +76,10 @@ void main() {
       expect(
         () => MangaDexMapper.pageUrls({
           'baseUrl': 'https://example.com',
-          'chapter': {'hash': 'hash', 'data': ['page.jpg']},
+          'chapter': {
+            'hash': 'hash',
+            'data': ['page.jpg'],
+          },
         }),
         throwsFormatException,
       );

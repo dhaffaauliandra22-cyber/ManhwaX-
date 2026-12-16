@@ -30,7 +30,9 @@ final class ComicDto {
     return ComicDto(
       id: json['id'] is String ? json['id'] as String : '',
       title: json['title'] is String ? json['title'] as String : 'Untitled',
-      coverUrl: json['cover_url'] is String ? json['cover_url'] as String : null,
+      coverUrl: json['cover_url'] is String
+          ? json['cover_url'] as String
+          : null,
       synopsis: json['synopsis'] is String ? json['synopsis'] as String : '',
       status: json['status'] is String ? json['status'] as String : 'ongoing',
       rating: rawRating is num ? rawRating.toDouble() : null,

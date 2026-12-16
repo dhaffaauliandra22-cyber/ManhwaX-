@@ -44,7 +44,9 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
       final dio = ref.read(dioProvider);
       final comicResponse = await dio.get<Map<String, dynamic>>(
         '/manga/${Uri.encodeComponent(widget.comicId)}',
-        queryParameters: {'includes[]': ['cover_art']},
+        queryParameters: {
+          'includes[]': ['cover_art'],
+        },
       );
       final chapterResponse = await dio.get<Map<String, dynamic>>(
         '/manga/${Uri.encodeComponent(widget.comicId)}/feed',
@@ -120,11 +122,13 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
 
   Future<void> _loadBookmarkState() async {
     try {
-      final token =
-          await ref.read(secureSessionStorageProvider).getAccessToken();
+      final token = await ref
+          .read(secureSessionStorageProvider)
+          .getAccessToken();
       if (token == null || token.isEmpty) return;
-      final bookmarks =
-          await ref.read(sessionRepositoryProvider).getBookmarks();
+      final bookmarks = await ref
+          .read(sessionRepositoryProvider)
+          .getBookmarks();
       if (!mounted) return;
       setState(() {
         _bookmarked = bookmarks.any((item) => item.mangaId == widget.comicId);
@@ -140,9 +144,7 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_error != null) {
       return Scaffold(
@@ -172,9 +174,7 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
           IconButton(
             tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark',
             onPressed: _toggleBookmark,
-            icon: Icon(_bookmarked
-                ? Icons.bookmark
-                : Icons.bookmark_outline),
+            icon: Icon(_bookmarked ? Icons.bookmark : Icons.bookmark_outline),
           ),
         ],
       ),
@@ -205,11 +205,8 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
               ),
               const Spacer(),
               IconButton(
-                tooltip: _ascending
-                    ? 'Sort descending'
-                    : 'Sort ascending',
-                onPressed: () =>
-                    setState(() => _ascending = !_ascending),
+                tooltip: _ascending ? 'Sort descending' : 'Sort ascending',
+                onPressed: () => setState(() => _ascending = !_ascending),
                 icon: const Icon(Icons.sort),
               ),
             ],
@@ -220,9 +217,11 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
             ...chapters.map((item) {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(item.title.isEmpty
-                    ? 'Chapter ${item.number}'
-                    : 'Chapter ${item.number} - ${item.title}'),
+                title: Text(
+                  item.title.isEmpty
+                      ? 'Chapter ${item.number}'
+                      : 'Chapter ${item.number} - ${item.title}',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(
                   '/reader/${Uri.encodeComponent(widget.comicId)}/${Uri.encodeComponent(item.id)}',

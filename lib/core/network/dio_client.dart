@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../config/env_config.dart';
 import '../storage/secure_storage.dart';
 import 'interceptors/retry_interceptor.dart';
@@ -22,12 +23,14 @@ Dio createDio({
   );
   dio.interceptors
     ..add(RetryInterceptor(dio))
-    ..add(LogInterceptor(
-      requestHeader: false,
-      responseHeader: false,
-      responseBody: false,
-      error: true,
-    ));
+    ..add(
+      LogInterceptor(
+        requestHeader: false,
+        responseHeader: false,
+        responseBody: false,
+        error: true,
+      ),
+    );
   if (sessionStorage != null) {
     dio.interceptors.add(
       InterceptorsWrapper(

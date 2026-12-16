@@ -6,10 +6,7 @@ void main() {
   test('Success folds to value', () {
     const Result<int> result = Success<int>(42);
     expect(
-      result.fold(
-        success: (value) => value,
-        failure: (failure) => -1,
-      ),
+      result.fold(success: (value) => value, failure: (failure) => -1),
       42,
     );
   });

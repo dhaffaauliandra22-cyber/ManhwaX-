@@ -20,9 +20,8 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppRoutes.comicDetail,
-        builder: (context, state) => ComicDetailScreen(
-          comicId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            ComicDetailScreen(comicId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.reader,

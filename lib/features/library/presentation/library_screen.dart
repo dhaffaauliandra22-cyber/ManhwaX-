@@ -76,7 +76,10 @@ class _AccountLibrary extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Reading history', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            'Reading history',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 8),
           history.when(
             loading: () => const LinearProgressIndicator(),
@@ -132,7 +135,9 @@ class _HistoryTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Text('Chapter ${item.chapterNumber ?? '—'} · Page ${item.pageIndex + 1}'),
+      subtitle: Text(
+        'Chapter ${item.chapterNumber ?? '—'} · Page ${item.pageIndex + 1}',
+      ),
       onTap: () => context.push(
         '/reader/${Uri.encodeComponent(item.mangaId)}/${Uri.encodeComponent(item.chapterId)}',
         extra: {
@@ -162,18 +167,13 @@ class _BookmarkTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      onTap: () => context.push(
-        '/comic/${Uri.encodeComponent(item.mangaId)}',
-      ),
+      onTap: () => context.push('/comic/${Uri.encodeComponent(item.mangaId)}'),
     );
   }
 }
 
 class _InlineError extends StatelessWidget {
-  const _InlineError({
-    required this.message,
-    required this.onRetry,
-  });
+  const _InlineError({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
