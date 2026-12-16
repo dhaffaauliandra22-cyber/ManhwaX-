@@ -4,6 +4,15 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      backend_api_url:
+        description: Deployed FastAPI base URL
+        required: false
+        type: string
+      google_server_client_id:
+        description: Google Web OAuth client ID
+        required: false
+        type: string
 
 jobs:
   flutter:
@@ -25,8 +34,8 @@ jobs:
       - run: flutter test --coverage
       - run: >-
           flutter build apk --debug
-          --dart-define=BACKEND_API_URL=${{ vars.BACKEND_API_URL || 'https://manhwax-api.onrender.com' }}
-          --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }}
+          --dart-define=BACKEND_API_URL=${{ github.event.inputs.backend_api_url || vars.BACKEND_API_URL || 'https://manhwax-api.onrender.com' }}
+          --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ github.event.inputs.google_server_client_id || vars.GOOGLE_SERVER_CLIENT_ID }}
       - uses: actions/upload-artifact@v4
         with:
           name: mangareader-debug-apk

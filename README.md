@@ -68,3 +68,7 @@ Push this repository to GitHub. The `CI` workflow builds a debug APK on pushes,
 pull requests, and manual runs. To download it, open the completed workflow run
 in the repository's **Actions** tab, then download the
 `mangareader-debug-apk` artifact. Artifacts are retained for seven days.
+For a manual run, provide `backend_api_url` and `google_server_client_id` as
+workflow inputs to build an APK configured for the deployed backend and Google
+Web OAuth client. Repository Actions variables with the same names are optional
+fallbacks.
