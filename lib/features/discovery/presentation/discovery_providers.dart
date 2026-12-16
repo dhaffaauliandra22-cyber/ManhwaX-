@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_providers.dart';
-import '../../../core/error/result.dart';
 import '../data/discovery_repository_impl.dart';
 import '../domain/comic.dart';
 import '../domain/discovery_repository.dart';

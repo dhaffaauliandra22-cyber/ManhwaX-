@@ -136,6 +136,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _progressTimer = Timer(const Duration(seconds: 2), _saveProgress);
   }
 
+  void _onVerticalScroll() {
+    if (!_verticalController.hasClients) return;
+    _scrollOffset = _verticalController.offset;
+    final viewportHeight = _verticalController.position.viewportDimension;
+    if (viewportHeight > 0) {
+      _pageIndex = (_scrollOffset / viewportHeight)
+          .floor()
+          .clamp(0, _pages.length - 1);
+    }
+    _progressTimer?.cancel();
+    _progressTimer = Timer(const Duration(seconds: 2), _saveProgress);
+  }
+
   void _toggleHud() {
     setState(() => _hudVisible = !_hudVisible);
   }
@@ -230,13 +243,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         itemBuilder: (context, index) {
           if ((index - _pageIndex).abs() <= 5) {
             return _ReaderPage(url: _pages[index]);
-          }
-
-          void _onVerticalScroll() {
-            if (!_verticalController.hasClients) return;
-            _scrollOffset = _verticalController.offset;
-            _progressTimer?.cancel();
-            _progressTimer = Timer(const Duration(seconds: 2), _saveProgress);
           }
 
           return const SizedBox(height: 180);

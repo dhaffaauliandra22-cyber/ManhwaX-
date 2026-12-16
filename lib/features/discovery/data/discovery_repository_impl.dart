@@ -66,21 +66,21 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
       if (item is Map<String, dynamic>) {
         comics.add(ComicDto.fromMangaDex(item).toDomain());
       }
-
-      Map<String, Object> _queryParameters({
-        required int page,
-        required int perPage,
-      }) {
-        return {
-          'limit': perPage.clamp(1, 100),
-          'offset': (page - 1) * perPage,
-          'order[followedCount]': 'desc',
-          'contentRating[]': ['safe', 'suggestive'],
-          'includes[]': ['cover_art', 'author', 'artist'],
-        };
-      }
     }
     return Success<List<Comic>>(List<Comic>.unmodifiable(comics));
+  }
+
+  Map<String, Object> _queryParameters({
+    required int page,
+    required int perPage,
+  }) {
+    return {
+      'limit': perPage.clamp(1, 100),
+      'offset': (page - 1) * perPage,
+      'order[followedCount]': 'desc',
+      'contentRating[]': ['safe', 'suggestive'],
+      'includes[]': ['cover_art', 'author', 'artist'],
+    };
   }
 
   Failure _mapDioError(DioException error) {
