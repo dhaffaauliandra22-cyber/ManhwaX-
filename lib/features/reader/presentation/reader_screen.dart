@@ -8,6 +8,7 @@ import '../../../core/config/app_providers.dart';
 import '../../../core/widgets/app_empty_view.dart';
 import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/network_comic_image.dart';
+import '../../discovery/data/mangadex_mapper.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({
@@ -64,15 +65,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     try {
       final dio = ref.read(dioProvider);
       final response = await dio.get<Map<String, dynamic>>(
-        '/api/v1/chapters/${widget.chapterId}',
+        '/at-home/server/${Uri.encodeComponent(widget.chapterId)}',
       );
       if (!mounted) return;
-      final data = response.data?['data'];
-      final rawPages = data is Map ? data['page_urls'] : null;
+      final body = response.data;
+      if (body == null || body['result'] != 'ok') {
+        throw const FormatException('MangaDex could not load this chapter.');
+      }
       setState(() {
-        _pages = rawPages is List
-            ? rawPages.whereType<String>().toList(growable: false)
-            : const [];
+        _pages = MangaDexMapper.pageUrls(body);
         _loading = false;
       });
     } catch (error) {

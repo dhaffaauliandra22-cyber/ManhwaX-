@@ -2,7 +2,9 @@
 
 ## System Overview
 
-MangaReader is a feature-first Flutter application backed by a versioned FastAPI REST API.
+MangaReader is a feature-first Flutter application using MangaDex's public REST API.
+An optional FastAPI scaffold remains in `backend/`, but the mobile client does not
+depend on it.
 The mobile client follows clean architecture:
 
 - `presentation` owns Riverpod notifiers and widgets.
@@ -16,39 +18,22 @@ Domain has no Flutter, Dio, Drift, or platform SDK imports.
 ## Data Flow
 
 ```text
-Widget -> Notifier -> Use Case -> Repository -> Data Source
-                                      |             |
-                                      |             +-> Dio / REST
-                                      +-> Drift cache
+Widget -> Notifier -> Repository -> Dio -> MangaDex REST API
+                                      |
+                                      +-> Drift cache (planned)
 ```
 
 ## API Contract
 
-All API responses use:
+The mobile app calls MangaDex directly:
 
-```json
-{
-  "success": true,
-  "data": {},
-  "meta": {
-    "page": 1,
-    "per_page": 24,
-    "total": 480,
-    "has_next": true
-  },
-  "error": null
-}
-```
+- `GET /manga` for discovery and title search, with safe/suggestive content ratings.
+- `GET /manga/{id}` for manga metadata and cover relationship.
+- `GET /manga/{id}/feed` for Indonesian and English chapters.
+- `GET /at-home/server/{chapter_id}` for the chapter page manifest.
 
-Core routes:
-
-- `GET /api/v1/comics`
-- `GET /api/v1/comics/{comic_id}`
-- `GET /api/v1/comics/{comic_id}/chapters`
-- `GET /api/v1/chapters/{chapter_id}`
-- `GET /api/v1/search?q=...`
-- `GET /api/v1/genres`
-- `POST /api/v1/auth/refresh`
+Page image URLs are accepted only from HTTPS MangaDex domains. The optional
+FastAPI scaffold currently returns empty catalog data and is not used by Flutter.
 
 ## Drift Tables
 

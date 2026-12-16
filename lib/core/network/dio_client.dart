@@ -12,6 +12,7 @@ Dio createDio() {
       headers: const {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
+        'User-Agent': 'ManhwaX/1.0 (Android; Flutter)',
       },
     ),
   );

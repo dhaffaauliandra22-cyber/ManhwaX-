@@ -17,14 +17,16 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
   }) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
-        '/api/v1/comics',
-        queryParameters: {'page': page, 'per_page': perPage},
+        '/manga',
+        queryParameters: _queryParameters(page: page, perPage: perPage),
       );
       return _parseList(response.data);
     } on DioException catch (error) {
       return Err<List<Comic>>(_mapDioError(error));
     } on FormatException {
-      return const Err<List<Comic>>(ParseFailure('The server returned invalid data.'));
+      return const Err<List<Comic>>(
+        ParseFailure('MangaDex returned invalid data.'),
+      );
     }
   }
 
@@ -35,8 +37,11 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
   }) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
-        '/api/v1/comics',
-        queryParameters: {'page': page, 'per_page': 24, 'q': query},
+        '/manga',
+        queryParameters: {
+          ..._queryParameters(page: page, perPage: 24),
+          'title': query,
+        },
       );
       return _parseList(response.data);
     } on DioException catch (error) {
@@ -45,13 +50,10 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
   }
 
   Result<List<Comic>> _parseList(Map<String, dynamic>? body) {
-    if (body == null || body['success'] != true) {
-      final error = body?['error'];
-      final message = error is Map<String, dynamic> &&
-              error['message'] is String
-          ? error['message'] as String
-          : 'Request failed.';
-      return Err<List<Comic>>(NetworkFailure(message));
+    if (body == null || body['result'] != 'ok') {
+      return const Err<List<Comic>>(
+        NetworkFailure('MangaDex could not complete the request.'),
+      );
     }
     final data = body['data'];
     if (data is! List) {
@@ -61,8 +63,21 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
     for (final item in data) {
       if (item is Map) {
         comics.add(
-          ComicDto.fromJson(Map<String, dynamic>.from(item)).toDomain(),
+          ComicDto.fromMangaDex(Map<String, dynamic>.from(item)).toDomain(),
         );
+      }
+
+      Map<String, Object> _queryParameters({
+        required int page,
+        required int perPage,
+      }) {
+        return {
+          'limit': perPage.clamp(1, 100),
+          'offset': (page - 1) * perPage,
+          'order[followedCount]': 'desc',
+          'contentRating[]': ['safe', 'suggestive'],
+          'includes[]': ['cover_art', 'author', 'artist'],
+        };
       }
     }
     return Success<List<Comic>>(List<Comic>.unmodifiable(comics));

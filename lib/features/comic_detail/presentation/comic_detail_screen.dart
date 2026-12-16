@@ -5,6 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/config/app_providers.dart';
 import '../../../core/widgets/app_empty_view.dart';
 import '../../../core/widgets/app_error_view.dart';
+import '../../../core/widgets/network_comic_image.dart';
+import '../../discovery/data/mangadex_mapper.dart';
+import '../../discovery/domain/chapter.dart';
+import '../../discovery/domain/comic.dart';
 
 class ComicDetailScreen extends ConsumerStatefulWidget {
   const ComicDetailScreen({required this.comicId, super.key});
@@ -17,8 +21,8 @@ class ComicDetailScreen extends ConsumerStatefulWidget {
 class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
   bool _loading = true;
   String? _error;
-  Map<String, dynamic>? _comic;
-  List<dynamic> _chapters = const [];
+  Comic? _comic;
+  List<Chapter> _chapters = const [];
   bool _ascending = true;
   bool _bookmarked = false;
 
@@ -35,20 +39,38 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
     });
     try {
       final dio = ref.read(dioProvider);
-      final comicResponse =
-          await dio.get<Map<String, dynamic>>('/api/v1/comics/${widget.comicId}');
-      final chapterResponse =
-          await dio.get<Map<String, dynamic>>('/api/v1/comics/${widget.comicId}/chapters');
+      final comicResponse = await dio.get<Map<String, dynamic>>(
+        '/manga/${Uri.encodeComponent(widget.comicId)}',
+        queryParameters: {'includes[]': ['cover_art']},
+      );
+      final chapterResponse = await dio.get<Map<String, dynamic>>(
+        '/manga/${Uri.encodeComponent(widget.comicId)}/feed',
+        queryParameters: {
+          'limit': 100,
+          'offset': 0,
+          'translatedLanguage[]': ['id', 'en'],
+          'contentRating[]': ['safe', 'suggestive'],
+          'order[chapter]': 'asc',
+        },
+      );
       if (!mounted) return;
       final comicData = comicResponse.data?['data'];
       final chapterData = chapterResponse.data?['data'];
+      if (comicResponse.data?['result'] != 'ok' ||
+          chapterResponse.data?['result'] != 'ok' ||
+          comicData is! Map ||
+          chapterData is! List) {
+        throw const FormatException('MangaDex returned an invalid response.');
+      }
       setState(() {
-        _comic = comicData is Map
-            ? Map<String, dynamic>.from(comicData)
-            : null;
-        _chapters = chapterData is List
-            ? List<dynamic>.from(chapterData)
-            : const [];
+        _comic = MangaDexMapper.comic(Map<String, dynamic>.from(comicData));
+        _chapters = chapterData
+            .whereType<Map>()
+            .map((item) => MangaDexMapper.chapter(
+                  Map<String, dynamic>.from(item),
+                ))
+            .whereType<Chapter>()
+            .toList(growable: false);
         _loading = false;
       });
     } catch (error) {
@@ -84,28 +106,17 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
       );
     }
 
-    final title = _comic!['title'] is String
-        ? _comic!['title'] as String
-        : 'Untitled';
-    final synopsis = _comic!['synopsis'] is String
-        ? _comic!['synopsis'] as String
-        : '';
-    final chapters = List<dynamic>.from(_chapters);
+    final comic = _comic!;
+    final chapters = List<Chapter>.from(_chapters);
     chapters.sort((a, b) {
-      final aNumber = a is Map && a['number'] is num
-          ? (a['number'] as num).toDouble()
-          : 0.0;
-      final bNumber = b is Map && b['number'] is num
-          ? (b['number'] as num).toDouble()
-          : 0.0;
       return _ascending
-          ? aNumber.compareTo(bNumber)
-          : bNumber.compareTo(aNumber);
+          ? a.number.compareTo(b.number)
+          : b.number.compareTo(a.number);
     });
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(comic.title),
         actions: [
           IconButton(
             tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark',
@@ -119,10 +130,20 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall),
-          if (synopsis.isNotEmpty) ...[
+          if (comic.coverUrl != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: NetworkComicImage(
+                url: comic.coverUrl,
+                height: 240,
+                fit: BoxFit.contain,
+              ),
+            ),
+          const SizedBox(height: 12),
+          Text(comic.title, style: Theme.of(context).textTheme.headlineSmall),
+          if (comic.synopsis.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(synopsis),
+            Text(comic.synopsis),
           ],
           const SizedBox(height: 20),
           Row(
@@ -146,25 +167,15 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
             const AppEmptyView(message: 'No chapters are available.')
           else
             ...chapters.map((item) {
-              final chapter = item is Map
-                  ? Map<String, dynamic>.from(item)
-                  : const <String, dynamic>{};
-              final chapterId =
-                  chapter['id'] is String ? chapter['id'] as String : '';
-              final number =
-                  chapter['number'] is num ? chapter['number'].toString() : '';
-              final chapterTitle =
-                  chapter['title'] is String ? chapter['title'] as String : '';
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(chapterTitle.isEmpty
-                    ? 'Chapter $number'
-                    : 'Chapter $number - $chapterTitle'),
+                title: Text(item.title.isEmpty
+                    ? 'Chapter ${item.number}'
+                    : 'Chapter ${item.number} - ${item.title}'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: chapterId.isEmpty
-                    ? null
-                    : () => context.push(
-                        '/reader/${Uri.encodeComponent(widget.comicId)}/${Uri.encodeComponent(chapterId)}'),
+                onTap: () => context.push(
+                  '/reader/${Uri.encodeComponent(widget.comicId)}/${Uri.encodeComponent(item.id)}',
+                ),
               );
             }),
         ],

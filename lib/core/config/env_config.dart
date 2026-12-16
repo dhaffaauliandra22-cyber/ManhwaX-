@@ -2,8 +2,8 @@ final class EnvConfig {
   const EnvConfig._();
 
   static const apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://api.example.com',
+    'MANGADEX_API_BASE_URL',
+    defaultValue: 'https://api.mangadex.org',
   );
 
   static const enableAds = bool.fromEnvironment(

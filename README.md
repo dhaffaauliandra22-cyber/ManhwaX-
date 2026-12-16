@@ -1,6 +1,7 @@
 # MangaReader
 
-MangaReader is a feature-first Flutter comic and webtoon reader with an optional FastAPI backend.
+MangaReader is a Flutter comic and webtoon reader using the public MangaDex REST API.
+The FastAPI directory is an optional backend scaffold and is not required by the mobile app.
 
 ## Requirements
 
@@ -14,8 +15,13 @@ MangaReader is a feature-first Flutter comic and webtoon reader with an optional
 ```bash
 cd manga_reader
 flutter pub get
-flutter run --dart-define=API_BASE_URL=https://api.example.com
+flutter run --dart-define=MANGADEX_API_BASE_URL=https://api.mangadex.org
 ```
+
+The mobile app queries MangaDex directly for manga metadata, chapter feeds, and
+chapter image manifests. Catalog requests exclude MangaDex's `manga` and
+`pornographic` content ratings. API use does not grant rights to redistribute
+the content; comply with MangaDex's terms and applicable content licenses.
 
 ## Run the backend
 
