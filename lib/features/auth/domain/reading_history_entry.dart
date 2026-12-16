@@ -22,15 +22,12 @@ final class ReadingHistoryEntry {
   factory ReadingHistoryEntry.fromJson(Map<String, dynamic> json) {
     return ReadingHistoryEntry(
       mangaId: json['manga_id'] is String ? json['manga_id'] as String : '',
-      mangaTitle: json['manga_title'] is String
-          ? json['manga_title'] as String
-          : '',
-      coverUrl: json['cover_url'] is String
-          ? json['cover_url'] as String
-          : null,
-      chapterId: json['chapter_id'] is String
-          ? json['chapter_id'] as String
-          : '',
+      mangaTitle:
+          json['manga_title'] is String ? json['manga_title'] as String : '',
+      coverUrl:
+          json['cover_url'] is String ? json['cover_url'] as String : null,
+      chapterId:
+          json['chapter_id'] is String ? json['chapter_id'] as String : '',
       chapterNumber: json['chapter_number'] is String
           ? json['chapter_number'] as String
           : null,

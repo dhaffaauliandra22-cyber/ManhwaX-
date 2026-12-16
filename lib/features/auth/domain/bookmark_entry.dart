@@ -14,12 +14,10 @@ final class BookmarkEntry {
   factory BookmarkEntry.fromJson(Map<String, dynamic> json) {
     return BookmarkEntry(
       mangaId: json['manga_id'] is String ? json['manga_id'] as String : '',
-      mangaTitle: json['manga_title'] is String
-          ? json['manga_title'] as String
-          : '',
-      coverUrl: json['cover_url'] is String
-          ? json['cover_url'] as String
-          : null,
+      mangaTitle:
+          json['manga_title'] is String ? json['manga_title'] as String : '',
+      coverUrl:
+          json['cover_url'] is String ? json['cover_url'] as String : null,
       createdAt: json['created_at'] is String
           ? DateTime.tryParse(json['created_at'] as String)
           : null,

@@ -114,8 +114,8 @@ class _ComicCard extends StatelessWidget {
               child: NetworkComicImage(
                 url: comic.coverUrl,
                 width: double.infinity,
-                memCacheWidth: (MediaQuery.sizeOf(context).width * 0.5 * 2)
-                    .round(),
+                memCacheWidth:
+                    (MediaQuery.sizeOf(context).width * 0.5 * 2).round(),
               ),
             ),
           ),

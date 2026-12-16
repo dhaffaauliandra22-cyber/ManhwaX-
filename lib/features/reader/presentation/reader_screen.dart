@@ -269,8 +269,8 @@ class _ReaderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final memCacheWidth = (width * MediaQuery.devicePixelRatioOf(context))
-        .round();
+    final memCacheWidth =
+        (width * MediaQuery.devicePixelRatioOf(context)).round();
     return NetworkComicImage(
       url: url,
       width: width,

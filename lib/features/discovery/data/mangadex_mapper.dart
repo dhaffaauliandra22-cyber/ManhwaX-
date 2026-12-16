@@ -29,8 +29,8 @@ abstract final class MangaDexMapper {
     final number = rawNumber is String
         ? double.tryParse(rawNumber)
         : rawNumber is num
-        ? rawNumber.toDouble()
-        : null;
+            ? rawNumber.toDouble()
+            : null;
 
     return Chapter(
       id: chapterId,
@@ -63,10 +63,7 @@ abstract final class MangaDexMapper {
     }
 
     return List<String>.unmodifiable(
-      rawPages
-          .whereType<String>()
-          .where((page) => page.isNotEmpty)
-          .map(
+      rawPages.whereType<String>().where((page) => page.isNotEmpty).map(
             (page) => baseUri
                 .resolve(
                   'data/${Uri.encodeComponent(hash)}/${Uri.encodeComponent(page)}',

@@ -12,14 +12,13 @@ class SessionRepository {
     required Dio dio,
     required SecureSessionStorage storage,
     GoogleSignIn? googleSignIn,
-  }) : _dio = dio,
-       _storage = storage,
-       _googleSignIn =
-           googleSignIn ??
-           GoogleSignIn(
-             serverClientId: EnvConfig.googleServerClientId,
-             scopes: const ['email'],
-           );
+  })  : _dio = dio,
+        _storage = storage,
+        _googleSignIn = googleSignIn ??
+            GoogleSignIn(
+              serverClientId: EnvConfig.googleServerClientId,
+              scopes: const ['email'],
+            );
 
   final Dio _dio;
   final SecureSessionStorage _storage;

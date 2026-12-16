@@ -122,13 +122,11 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
 
   Future<void> _loadBookmarkState() async {
     try {
-      final token = await ref
-          .read(secureSessionStorageProvider)
-          .getAccessToken();
+      final token =
+          await ref.read(secureSessionStorageProvider).getAccessToken();
       if (token == null || token.isEmpty) return;
-      final bookmarks = await ref
-          .read(sessionRepositoryProvider)
-          .getBookmarks();
+      final bookmarks =
+          await ref.read(sessionRepositoryProvider).getBookmarks();
       if (!mounted) return;
       setState(() {
         _bookmarked = bookmarks.any((item) => item.mangaId == widget.comicId);
