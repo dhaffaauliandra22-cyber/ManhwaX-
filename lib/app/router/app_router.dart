@@ -26,9 +26,8 @@ GoRouter createAppRouter() {
         path: AppRoutes.reader,
         builder: (context, state) {
           final extra = state.extra;
-          final metadata = extra is Map<String, dynamic>
-              ? extra
-              : const <String, dynamic>{};
+          final metadata =
+              extra is Map<String, dynamic> ? extra : const <String, dynamic>{};
           return ReaderScreen(
             comicId: state.pathParameters['comicId']!,
             chapterId: state.pathParameters['chapterId']!,
