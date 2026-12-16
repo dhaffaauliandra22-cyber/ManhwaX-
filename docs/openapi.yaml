@@ -1,0 +1,32 @@
+openapi: 3.1.0
+info:
+  title: MangaReader API
+  version: 1.0.0
+paths:
+  /healthz:
+    get:
+      responses:
+        '200':
+          description: Liveness
+  /readyz:
+    get:
+      responses:
+        '200':
+          description: Readiness
+  /api/v1/comics:
+    get:
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Comic list

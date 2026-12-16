@@ -1,0 +1,10 @@
+# Repository Agent Guidelines
+
+- Write Dart, Python, tests, identifiers, commits, and technical documentation in English.
+- Follow feature-first clean architecture and strict dependency directions.
+- Do not add TODOs, placeholders, fake delays, mock production data, or suppressed analyzer diagnostics.
+- Preserve null safety and Dart strict casts/inference.
+- Dispose controllers, subscriptions, timers, and cancel tokens.
+- Use Dio interceptors for auth refresh, retry, and ETag caching.
+- Keep UI free of AdMob, analytics SDK, and direct network imports.
+- Never commit secrets or environment files.
