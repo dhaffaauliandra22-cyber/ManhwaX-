@@ -141,9 +141,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _scrollOffset = _verticalController.offset;
     final viewportHeight = _verticalController.position.viewportDimension;
     if (viewportHeight > 0) {
-      _pageIndex = (_scrollOffset / viewportHeight)
-          .floor()
-          .clamp(0, _pages.length - 1);
+      _pageIndex =
+          (_scrollOffset / viewportHeight).floor().clamp(0, _pages.length - 1);
     }
     _progressTimer?.cancel();
     _progressTimer = Timer(const Duration(seconds: 2), _saveProgress);
