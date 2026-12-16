@@ -11,5 +11,14 @@ final class EnvConfig {
     defaultValue: false,
   );
 
+  static const backendApiUrl = String.fromEnvironment(
+    'BACKEND_API_URL',
+    defaultValue: 'https://api.example.com',
+  );
+
+  static const googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
+
   static Uri get apiUri => Uri.parse(apiBaseUrl);
 }

@@ -61,9 +61,9 @@ class DiscoveryRepositoryImpl implements DiscoveryRepository {
     }
     final comics = <Comic>[];
     for (final item in data) {
-      if (item is Map) {
+      if (item is Map<String, dynamic>) {
         comics.add(
-          ComicDto.fromMangaDex(Map<String, dynamic>.from(item)).toDomain(),
+          ComicDto.fromMangaDex(item).toDomain(),
         );
       }
 

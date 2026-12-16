@@ -15,7 +15,10 @@ The FastAPI directory is an optional backend scaffold and is not required by the
 ```bash
 cd manga_reader
 flutter pub get
-flutter run --dart-define=MANGADEX_API_BASE_URL=https://api.mangadex.org
+flutter run \
+  --dart-define=MANGADEX_API_BASE_URL=https://api.mangadex.org \
+  --dart-define=BACKEND_API_URL=https://your-deployed-backend.example.com \
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-oauth-client-id.apps.googleusercontent.com
 ```
 
 The mobile app queries MangaDex directly for manga metadata, chapter feeds, and
@@ -30,8 +33,24 @@ cd manga_reader/backend
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 uvicorn app.main:app --reload
 ```
+
+The backend uses SQLite for local development and accepts a PostgreSQL
+`DATABASE_URL` for deployment. Configure `GOOGLE_CLIENT_IDS` with the allowed
+Google OAuth web client ID(s), and set `JWT_SECRET` to at least 32 random bytes.
+The API verifies Google ID tokens and issues its own bearer session token.
+Authenticated account endpoints provide profile, reading history/progress, and
+bookmarks under `/api/v1/users/me`. Keep `.env` and all OAuth client secrets out
+of source control.
+
+For Android Google Sign-In, configure an Android OAuth client for the app's
+package name and signing certificate SHA-1, plus a Web OAuth client ID. Set the
+Web client ID as `GOOGLE_CLIENT_IDS` on the backend and
+`GOOGLE_SERVER_CLIENT_ID` in the Flutter build. The backend must be deployed
+over HTTPS before account sync works. GitHub Actions can receive
+`BACKEND_API_URL` and `GOOGLE_SERVER_CLIENT_ID` as repository Actions variables.
 
 ## Build an APK on GitHub
 

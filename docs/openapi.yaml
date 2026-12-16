@@ -30,3 +30,196 @@ paths:
       responses:
         '200':
           description: Comic list
+  /api/v1/auth/google:
+    post:
+      summary: Exchange a Google ID token for a MangaReader session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+      responses:
+        '200':
+          description: Authenticated user and bearer token.
+        '401':
+          description: Invalid Google identity token.
+        '503':
+          description: Google sign-in or session signing is not configured.
+  /api/v1/users/me:
+    get:
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Authenticated account profile.
+        '401':
+          description: Missing, invalid, or expired session.
+  /api/v1/users/me/history:
+    get:
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Reading history ordered by most recently updated.
+        '401':
+          description: Missing, invalid, or expired session.
+  /api/v1/users/me/progress/{chapter_id}:
+    put:
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgressWrite'
+      responses:
+        '200':
+          description: Reading progress saved.
+        '401':
+          description: Missing, invalid, or expired session.
+        '422':
+          description: Invalid progress payload.
+  /api/v1/users/me/history/{chapter_id}:
+    delete:
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+      responses:
+        '200':
+          description: History entry deleted if it existed.
+        '401':
+          description: Missing, invalid, or expired session.
+  /api/v1/users/me/bookmarks:
+    get:
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: User bookmarks ordered by creation time.
+        '401':
+          description: Missing, invalid, or expired session.
+  /api/v1/users/me/bookmarks/{manga_id}:
+    put:
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: manga_id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookmarkWrite'
+      responses:
+        '200':
+          description: Bookmark created or updated.
+        '401':
+          description: Missing, invalid, or expired session.
+        '422':
+          description: Invalid bookmark payload.
+    delete:
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: manga_id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+      responses:
+        '200':
+          description: Bookmark deleted if it existed.
+        '401':
+          description: Missing, invalid, or expired session.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    GoogleLoginRequest:
+      type: object
+      additionalProperties: false
+      required: [id_token]
+      properties:
+        id_token:
+          type: string
+          minLength: 100
+          maxLength: 8192
+    ProgressWrite:
+      type: object
+      additionalProperties: false
+      required: [manga_id]
+      properties:
+        manga_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        manga_title:
+          type: string
+          maxLength: 500
+          default: ''
+        cover_url:
+          type: [string, 'null']
+          format: uri
+        chapter_number:
+          type: [string, 'null']
+          maxLength: 40
+        page_index:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+        scroll_offset:
+          type: number
+          minimum: 0
+          maximum: 100000000
+          default: 0
+    BookmarkWrite:
+      type: object
+      additionalProperties: false
+      required: [manga_title]
+      properties:
+        manga_title:
+          type: string
+          minLength: 1
+          maxLength: 500
+        cover_url:
+          type: [string, 'null']
+          format: uri

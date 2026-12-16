@@ -7,6 +7,7 @@ import '../../features/library/presentation/library_screen.dart';
 import '../../features/downloads/presentation/downloads_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/reader/presentation/reader_screen.dart';
+import '../../features/auth/presentation/auth_screen.dart';
 import 'routes.dart';
 
 GoRouter createAppRouter() {
@@ -25,10 +26,23 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppRoutes.reader,
-        builder: (context, state) => ReaderScreen(
-          comicId: state.pathParameters['comicId']!,
-          chapterId: state.pathParameters['chapterId']!,
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          final metadata = extra is Map<String, dynamic> ? extra : const {};
+          return ReaderScreen(
+            comicId: state.pathParameters['comicId']!,
+            chapterId: state.pathParameters['chapterId']!,
+            comicTitle: metadata['comic_title'] is String
+                ? metadata['comic_title'] as String
+                : '',
+            coverUrl: metadata['cover_url'] is String
+                ? metadata['cover_url'] as String
+                : null,
+            chapterNumber: metadata['chapter_number'] is String
+                ? metadata['chapter_number'] as String
+                : null,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.library,
@@ -41,6 +55,10 @@ GoRouter createAppRouter() {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const AuthScreen(),
       ),
     ],
   );

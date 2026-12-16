@@ -1,11 +1,15 @@
 import 'package:dio/dio.dart';
 import '../config/env_config.dart';
+import '../storage/secure_storage.dart';
 import 'interceptors/retry_interceptor.dart';
 
-Dio createDio() {
+Dio createDio({
+  String baseUrl = EnvConfig.apiBaseUrl,
+  SecureSessionStorage? sessionStorage,
+}) {
   final dio = Dio(
     BaseOptions(
-      baseUrl: EnvConfig.apiBaseUrl,
+      baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 30),
       sendTimeout: const Duration(seconds: 30),
@@ -24,5 +28,18 @@ Dio createDio() {
       responseBody: false,
       error: true,
     ));
+  if (sessionStorage != null) {
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await sessionStorage.getAccessToken();
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          handler.next(options);
+        },
+      ),
+    );
+  }
   return dio;
 }

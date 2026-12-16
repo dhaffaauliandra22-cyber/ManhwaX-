@@ -2,9 +2,10 @@
 
 ## System Overview
 
-MangaReader is a feature-first Flutter application using MangaDex's public REST API.
-An optional FastAPI scaffold remains in `backend/`, but the mobile client does not
-depend on it.
+MangaReader is a feature-first Flutter application using MangaDex's public REST API
+for catalog and chapter content. The FastAPI backend owns user identity and
+cross-device state (reading progress/history and bookmarks); it does not proxy or
+redistribute MangaDex content.
 The mobile client follows clean architecture:
 
 - `presentation` owns Riverpod notifiers and widgets.
@@ -18,22 +19,39 @@ Domain has no Flutter, Dio, Drift, or platform SDK imports.
 ## Data Flow
 
 ```text
-Widget -> Notifier -> Repository -> Dio -> MangaDex REST API
-                                      |
-                                      +-> Drift cache (planned)
+Discovery/reader -> Dio -> MangaDex REST API
+Account state    -> Dio -> FastAPI -> PostgreSQL (SQLite for local development)
+Offline state    -> Drift
 ```
 
 ## API Contract
 
-The mobile app calls MangaDex directly:
+The mobile app calls MangaDex directly for public catalog content:
 
 - `GET /manga` for discovery and title search, with safe/suggestive content ratings.
 - `GET /manga/{id}` for manga metadata and cover relationship.
 - `GET /manga/{id}/feed` for Indonesian and English chapters.
 - `GET /at-home/server/{chapter_id}` for the chapter page manifest.
 
-Page image URLs are accepted only from HTTPS MangaDex domains. The optional
-FastAPI scaffold currently returns empty catalog data and is not used by Flutter.
+Page image URLs are accepted only from HTTPS MangaDex domains.
+
+The FastAPI API provides:
+
+- `POST /api/v1/auth/google` to exchange a verified Google ID token for an API session.
+- `GET /api/v1/users/me` for the authenticated profile.
+- `GET /api/v1/users/me/history` and `PUT /api/v1/users/me/progress/{chapter_id}` for reading history/progress.
+- `GET|PUT|DELETE /api/v1/users/me/bookmarks[/{manga_id}]` for synced bookmarks.
+
+OAuth client IDs, JWT signing secret, and the production database URL are injected
+through environment configuration. SQLite is the local development default;
+PostgreSQL is intended for deployment.
+
+Backend relational tables:
+
+- `users`: Google subject, verified email, display name, avatar, and timestamps.
+- `reading_progress`: one latest progress record per `(user_id, chapter_id)`, with
+  an index on `(user_id, updated_at)` for history.
+- `bookmarks`: one row per `(user_id, manga_id)`, ordered by creation time.
 
 ## Drift Tables
 

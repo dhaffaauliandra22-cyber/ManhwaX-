@@ -5,4 +5,5 @@ abstract final class AppRoutes {
   static const library = '/library';
   static const downloads = '/downloads';
   static const settings = '/settings';
+  static const signIn = '/sign-in';
 }

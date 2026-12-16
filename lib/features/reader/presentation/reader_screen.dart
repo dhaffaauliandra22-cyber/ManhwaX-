@@ -5,20 +5,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_providers.dart';
+import '../../../core/storage/secure_storage.dart';
 import '../../../core/widgets/app_empty_view.dart';
 import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/network_comic_image.dart';
 import '../../discovery/data/mangadex_mapper.dart';
+import '../../auth/data/session_repository.dart';
+import '../../auth/presentation/session_providers.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({
     required this.comicId,
     required this.chapterId,
+    this.comicTitle = '',
+    this.coverUrl,
+    this.chapterNumber,
     super.key,
   });
 
   final String comicId;
   final String chapterId;
+  final String comicTitle;
+  final String? coverUrl;
+  final String? chapterNumber;
 
   @override
   ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
@@ -31,20 +40,30 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   bool _vertical = true;
   bool _rtl = false;
   int _pageIndex = 0;
+  double _scrollOffset = 0;
   List<String> _pages = const [];
   String? _error;
   Timer? _progressTimer;
+  late final SecureSessionStorage _sessionStorage;
+  late final SessionRepository _sessionRepository;
+  final ScrollController _verticalController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _sessionStorage = ref.read(secureSessionStorageProvider);
+    _sessionRepository = ref.read(sessionRepositoryProvider);
+    _verticalController.addListener(_onVerticalScroll);
     _load();
   }
 
   @override
   void dispose() {
     _progressTimer?.cancel();
+    _verticalController
+      ..removeListener(_onVerticalScroll)
+      ..dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -87,6 +106,28 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 
   void _saveProgress() {
     _progressTimer?.cancel();
+    unawaited(_persistProgress());
+  }
+
+  Future<void> _persistProgress() async {
+    try {
+      final token = await _sessionStorage.getAccessToken();
+      if (token == null || token.isEmpty) return;
+      await _sessionRepository.saveProgress(
+        mangaId: widget.comicId,
+        mangaTitle: widget.comicTitle,
+        chapterId: widget.chapterId,
+        pageIndex: _pageIndex,
+        scrollOffset: _scrollOffset,
+        coverUrl: widget.coverUrl,
+        chapterNumber: widget.chapterNumber,
+      );
+    } on Exception {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reading progress could not be synced.')),
+      );
+    }
   }
 
   void _scheduleProgressSave(int index) {
@@ -185,14 +226,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       minScale: 1,
       maxScale: 3,
       child: ListView.builder(
+        controller: _verticalController,
         cacheExtent: 1500,
         itemCount: _pages.length,
         itemBuilder: (context, index) {
           if ((index - _pageIndex).abs() <= 5) {
-            return _ReaderPage(
-              url: _pages[index],
-              onVisible: () => _scheduleProgressSave(index),
-            );
+            return _ReaderPage(url: _pages[index]);
+          }
+
+          void _onVerticalScroll() {
+            if (!_verticalController.hasClients) return;
+            _scrollOffset = _verticalController.offset;
+            _progressTimer?.cancel();
+            _progressTimer = Timer(const Duration(seconds: 2), _saveProgress);
           }
           return const SizedBox(height: 180);
         },
@@ -217,14 +263,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 }
 
 class _ReaderPage extends StatelessWidget {
-  const _ReaderPage({required this.url, this.onVisible});
+  const _ReaderPage({required this.url});
 
   final String url;
-  final VoidCallback? onVisible;
 
   @override
   Widget build(BuildContext context) {
-    onVisible?.call();
     final width = MediaQuery.sizeOf(context).width;
     final memCacheWidth = (width * MediaQuery.devicePixelRatioOf(context)).round();
     return NetworkComicImage(

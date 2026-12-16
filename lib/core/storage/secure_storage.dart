@@ -14,6 +14,9 @@ class SecureSessionStorage {
   Future<String?> getRefreshToken() =>
       _storage.read(key: _refreshTokenKey);
 
+  Future<void> saveAccessToken(String accessToken) =>
+      _storage.write(key: _accessTokenKey, value: accessToken);
+
   Future<void> saveSession({
     required String accessToken,
     required String refreshToken,

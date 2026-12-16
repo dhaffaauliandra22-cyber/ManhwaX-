@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,7 @@ import '../../../core/widgets/network_comic_image.dart';
 import '../../discovery/data/mangadex_mapper.dart';
 import '../../discovery/domain/chapter.dart';
 import '../../discovery/domain/comic.dart';
+import '../../auth/presentation/session_providers.dart';
 
 class ComicDetailScreen extends ConsumerStatefulWidget {
   const ComicDetailScreen({required this.comicId, super.key});
@@ -58,21 +61,20 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
       final chapterData = chapterResponse.data?['data'];
       if (comicResponse.data?['result'] != 'ok' ||
           chapterResponse.data?['result'] != 'ok' ||
-          comicData is! Map ||
+          comicData is! Map<String, dynamic> ||
           chapterData is! List) {
         throw const FormatException('MangaDex returned an invalid response.');
       }
       setState(() {
-        _comic = MangaDexMapper.comic(Map<String, dynamic>.from(comicData));
+        _comic = MangaDexMapper.comic(comicData);
         _chapters = chapterData
-            .whereType<Map>()
-            .map((item) => MangaDexMapper.chapter(
-                  Map<String, dynamic>.from(item),
-                ))
+            .whereType<Map<String, dynamic>>()
+            .map(MangaDexMapper.chapter)
             .whereType<Chapter>()
             .toList(growable: false);
         _loading = false;
       });
+      unawaited(_loadBookmarkState());
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -82,8 +84,57 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
     }
   }
 
-  void _toggleBookmark() {
-    setState(() => _bookmarked = !_bookmarked);
+  Future<void> _toggleBookmark() async {
+    final comic = _comic;
+    if (comic == null) return;
+    final storage = ref.read(secureSessionStorageProvider);
+    final token = await storage.getAccessToken();
+    if (token == null || token.isEmpty) {
+      if (mounted) context.push('/sign-in');
+      return;
+    }
+
+    final wasBookmarked = _bookmarked;
+    setState(() => _bookmarked = !wasBookmarked);
+    try {
+      final repository = ref.read(sessionRepositoryProvider);
+      if (wasBookmarked) {
+        await repository.deleteBookmark(comic.id);
+      } else {
+        await repository.saveBookmark(
+          mangaId: comic.id,
+          mangaTitle: comic.title,
+          coverUrl: comic.coverUrl,
+        );
+      }
+      if (!mounted) return;
+      ref.invalidate(bookmarksProvider);
+    } on Exception {
+      if (!mounted) return;
+      setState(() => _bookmarked = wasBookmarked);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bookmark could not be synced.')),
+      );
+    }
+  }
+
+  Future<void> _loadBookmarkState() async {
+    try {
+      final token =
+          await ref.read(secureSessionStorageProvider).getAccessToken();
+      if (token == null || token.isEmpty) return;
+      final bookmarks =
+          await ref.read(sessionRepositoryProvider).getBookmarks();
+      if (!mounted) return;
+      setState(() {
+        _bookmarked = bookmarks.any((item) => item.mangaId == widget.comicId);
+      });
+    } on Exception {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not load bookmark state.')),
+      );
+    }
   }
 
   @override
@@ -175,6 +226,11 @@ class _ComicDetailScreenState extends ConsumerState<ComicDetailScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(
                   '/reader/${Uri.encodeComponent(widget.comicId)}/${Uri.encodeComponent(item.id)}',
+                  extra: {
+                    'comic_title': comic.title,
+                    'cover_url': comic.coverUrl,
+                    'chapter_number': item.number.toString(),
+                  },
                 ),
               );
             }),
