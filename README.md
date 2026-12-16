@@ -14,7 +14,6 @@ MangaReader is a feature-first Flutter comic and webtoon reader with an optional
 ```bash
 cd manga_reader
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
 flutter run --dart-define=API_BASE_URL=https://api.example.com
 ```
 
